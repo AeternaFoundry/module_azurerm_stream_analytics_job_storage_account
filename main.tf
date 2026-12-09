@@ -10,5 +10,15 @@ resource "azurerm_stream_analytics_job_storage_account" "stream_analytics_job_st
   storage_account_name    = each.value.storage_account_name
   stream_analytics_job_id = each.value.stream_analytics_job_id
   storage_account_key     = each.value.storage_account_key != null ? each.value.storage_account_key : try(data.azurerm_key_vault_secret.storage_account_key[each.key].value, null)
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
