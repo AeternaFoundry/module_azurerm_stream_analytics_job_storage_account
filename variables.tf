@@ -33,10 +33,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_job_storage_accounts : (
+        (v.storage_account_key_key_vault_id == null) == (v.storage_account_key_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both storage_account_key_key_vault_id and storage_account_key_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_job_storage_accounts : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.stream_analytics_job_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_job_storage_accounts : (
         contains(["Msi", "ConnectionString"], v.authentication_mode)
       )
     ])
-    error_message = "must be one of: Msi, ConnectionString"
+    error_message = "must be one of: \"Msi\", \"ConnectionString\""
   }
   validation {
     condition = alltrue([
@@ -54,6 +70,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
